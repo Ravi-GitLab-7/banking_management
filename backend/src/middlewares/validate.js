@@ -20,9 +20,12 @@ function validateAmount(req, _res, next) {
 }
 
 function validateTransfer(req, _res, next) {
-  const { receiverEmail } = req.body;
+  const normalizedReceiverEmail = typeof req.body.receiverEmail === 'string'
+    ? req.body.receiverEmail.trim().toLowerCase()
+    : '';
   const amount = Number(req.body.amount);
-  if (!receiverEmail) return next(new ApiError(400, 'receiverEmail is required'));
+  if (!normalizedReceiverEmail) return next(new ApiError(400, 'receiverEmail is required'));
+  req.body.receiverEmail = normalizedReceiverEmail;
   if (Number.isNaN(amount) || amount <= 0) return next(new ApiError(400, 'amount must be a number greater than zero'));
   return next();
 }
